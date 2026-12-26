@@ -4,15 +4,12 @@ import React from "react";
 
 import { ThemeProvider } from "../../../styles";
 
-const analyzeNodeAttack = mock((...args: unknown[]) => {
-  void args;
-  return {
-    left: analysisStub(),
-    right: analysisStub(),
-    shelling_fleet_cutin: [],
-    night_fleet_cutin: [],
-  };
-});
+const analyzeNodeAttack = mock((..._args: unknown[]) => ({
+  left: analysisStub(),
+  right: analysisStub(),
+  shelling_fleet_cutin: [],
+  night_fleet_cutin: [],
+}));
 
 // hooks バレルは react-dnd (ESM) を巻き込むため、使う分だけ差し替える。
 const dispatch = mock();

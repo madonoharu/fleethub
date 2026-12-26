@@ -13,17 +13,17 @@
   },
   "dependencies": {
     "@fh/utils": "workspace:*",
-    "@google-cloud/asset": "7.1.1",
-    "@google-cloud/storage": "8.2.0",
-    "cloudinary": "2.11.0",
+    "@google-cloud/asset": "7.3.1",
+    "@google-cloud/storage": "9.1.0",
+    "cloudinary": "2.12.1",
     "dequal": "2.0.3",
-    "es-toolkit": "1.52.0",
-    "firebase-admin": "14.5.0",
+    "es-toolkit": "1.54.0",
+    "firebase-admin": "14.7.0",
     "fleethub-core": "latest",
-    "google-auth-library": "11.1.0",
-    "googleapis": "182.0.0",
-    "got": "16.0.0",
+    "google-auth-library": "11.4.1",
+    "googleapis": "191.0.0",
+    "got": "16.3.2",
     "kc-tools": "1.6.2",
-    "ky": "2.1.0"
+    "ky": "2.3.0"
   }
 }

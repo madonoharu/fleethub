@@ -45,19 +45,29 @@ Next.js は Bun で実行し、本番は `bun --bun next build --turbopack`、�
 
 開発用の `webpack` hook は `asyncWebAssembly` とブラウザ出力の `asyncFunction` 設定だけを残した。従来のサーバー用 Wasm 出力修正プラグインと重複する `layers` 設定は削除した。本番ビルドは `--turbopack` を明示して、この開発用 hook から分離する。
 
-バンドル分析は `@next/bundle-analyzer` から Next.js 組み込みの `experimental-analyze` に移した。`bun run --cwd packages/site analyze --output` は分析結果を `packages/site/.next/diagnostics/analyze` に保存する。分析は配布用ビルドを生成しないため、本番起動の前には別途 `bun run build` を実行する。[Next.js の分析コマンド](https://nextjs.org/docs/app/api-reference/cli/next#next-experimental-analyze-options)
+バンドル分析は `@next/bundle-analyzer` から Next.js 組み込みの `next analyze` に移した。`bun run --cwd packages/site analyze --output` は分析結果を `packages/site/.next/diagnostics/analyze` に保存する。分析は配布用ビルドを生成しないため、本番起動の前には別途 `bun run build` を実行する。[Next.js の分析コマンド](https://nextjs.org/docs/app/api-reference/cli/next#next-analyze-options)
 
-サイト・管理スクリプトの開発とホスティングには Bun 1.4.2 だけを用意する。`fleethub-core` は npm 公開版を使用し、Rust crate を Bun workspaces から外した。`setup` は utils・kcs・admin を依存順にビルドし、Wasm をコンパイルしない。利用側の `fleethub-core` と `equipment-bonus` の依存指定は `latest` とする。npm 公開版 `fleethub-core@1.12.21` は `equipment-bonus` を `peerDependencies: ^7.13.26` として宣言し、利用側と共有する。旧版の固定依存を置き換える root の override は削除した。具体的な解決バージョンは `bun.lock` で固定し、開発・CI・ホスティングで frozen install を使う。公開版を更新する際は、ルートで `bun update equipment-bonus fleethub-core` を実行する。このコマンドは `latest` の宣言を維持してロックファイルを更新するため、計算・ビルドを検証してから `bun.lock` をコミットする。[Bun の更新コマンド](https://bun.sh/docs/pm/cli/update)
+サイト・管理スクリプトの開発には Bun 1.5.0 を用意する。`setup` は utils・kcs・admin を依存順にビルドし、Wasm は npm 公開版を使う。`bun run install:deps` は `bun.lock` を復元し、`bun update --recursive --no-cache equipment-bonus` で全ワークスペースの装備ボーナスを最新にする。CI と Vercel も同じ手順を使う。`fleethub-core` の更新時は `bun update --recursive fleethub-core` を実行し、計算と配布を検証する。
+
+`patchedDependencies` は次の差分をインストール時に適用する。更新先で修正済みなら、該当の登録とパッチを削除して検証する。
+
+| パッケージ              | 補う点                                                                                                                     | パッチを外すときの確認                                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `fleethub-core@1.12.22` | 公開版の peer 宣言 `^7.13.26` をローカルコアと同じ `>=7.13.26` に変更する。計算処理は変えない。                            | 新しい公開版が採用中の `equipment-bonus` を許容し、`bun run test:build` でルート・サイト・コアが同じ実体を参照する。 |
+| `ts-norm@0.4.0`         | TypeScript 7.1 で再帰スキーマの型が `never` になるため、型定義の `fallbackStrategy` をオプショナルメソッドとして宣言する。 | `bun run typecheck` で編成・ファイルの型が正しく推論される。                                                         |
+| `gkcoi@1.7.2`           | 先頭艦隊の索敵値・速力が他の艦隊に流用される問題を ESM と CommonJS の両方で修正する。                                      | `gkcoiGenerator.regression.test.ts` で各艦隊の値と明示指定した速力 0 が維持される。                                  |
+
+`bun.lock` には npm 公開時の peer 宣言が残る。`equipment-bonus` の取得バージョンを決めるのは `install:deps` で、パッチはインストール先の `package.json` に適用される。
 
 `bun run` が呼ぶ CLI は `[run] bun = true` により Bun で起動する。CI でも `bun run` を使用する。直接 `bunx` を使う場合は `--bun` を指定する。GitHub Actions 自体の JavaScript 実行環境はホスト runner が用意する。
 
-整形は Oxfmt 0.71.0 に固定し、`bun run format` で書き込み、`bun run format:check` で整形差分を確認する。CI のアプリ検証 job も `format:check` を実行する。行幅と `package.json` のキー順は Oxfmt のデフォルトを使用し、旧 `.prettierignore` の除外設定を `.oxfmtrc.json` の `ignorePatterns` に移した。翻訳の更新と Wasm 型定義の生成後も `bun run format` で整形する。[Oxfmt の移行ガイド](https://oxc.rs/docs/guide/usage/formatter/migrate-from-prettier.html)
+整形は Oxfmt 0.84.0 に固定し、`bun run format` で書き込み、`bun run format:check` で整形差分を確認する。CI のアプリ検証 job も `format:check` を実行する。行幅と `package.json` のキー順は Oxfmt のデフォルトを使用し、旧 `.prettierignore` の除外設定を `.oxfmtrc.json` の `ignorePatterns` に移した。翻訳の更新と Wasm 型定義の生成後も `bun run format` で整形する。[Oxfmt の移行ガイド](https://oxc.rs/docs/guide/usage/formatter/migrate-from-prettier.html)
 
 mise は開発環境の任意の管理手段とし、JS 開発では `mise install --locked bun` で Bun のみを導入できる。Rust コアの開発・公開時には Rust と wasm-pack も使用する。Rust は minimal profile と rustfmt、clippy、`wasm32-unknown-unknown` を指定する。Cargo・editor 向けの `rust-toolchain.toml` は `mise.toml` と同じ設定を保持し、Rust 更新時には両方を揃える。Bun の `packageManager` も mise のバージョンに揃える。wasm-pack は公式バイナリを取得する `github:wasm-bindgen/wasm-pack` を明示する。[mise の Rust 設定](https://mise.jdx.dev/lang/rust.html)、[GitHub backend](https://mise.jdx.dev/dev-tools/backends/github.html)
 
 `mise.lock` はツールのバージョン、バイナリの取得先と checksum を固定する。CI のアプリ検証 job と API workflow は共通 action の `install_args: --locked bun` で Bun のみを導入する。Rust は別 job に分け、全ツールを導入して `cargo test`、`build:core`、`test:core` を実行する。ツール更新時は設定と `mise lock` の結果を一緒にコミットする。
 
-Vercel の Root Directory は `packages/site` とし、`packages/site/vercel.json` の `bunVersion: "1.4.x"` を使用する。Vercel はビルド時の Bun も `bun.lock` の生成版から 1.4 系を選ぶので、インストールとビルドはその `bun` をそのまま使う。ホスティング環境には Rust の導入・コンパイル処理を持ち込まない。[Vercel の Bun runtime](https://vercel.com/docs/functions/runtimes/bun)
+Vercel の Root Directory は `packages/site` とし、[Vercel の Bun runtime](https://vercel.com/docs/functions/runtimes/bun) がサポートする `bunVersion: "1.4.x"` を維持する。開発・CI の Bun は 1.5.0 に固定し、Vercel のインストール時にも `bun run --cwd ../.. install:deps` で同じスクリプトを使う。
 
 サーバーでは `fleethub-core` をバンドルせず、Node.js と互換性のある CommonJS ラッパーと隣接する Wasm を Bun から読む。配布パッケージにはこのラッパーと Wasm を維持し、Node.js を使うパッケージ利用者との互換性を継続する。クライアントは bundler 用 Wasm を使用する。管理用パッケージには storage の専用 export を追加し、ページが不要な管理 API を読み込まないようにした。管理スクリプトの `@fh/admin/src` も維持している。
 
@@ -161,10 +171,10 @@ Rust テスト79件が成功し、既存の1件は ignore を維持した。benc
 
 ## 現行の再現用コマンド
 
-Bun 1.4.2 を PATH に用意し、リポジトリルートから実行する。mise を使う場合は `mise trust` と `mise install --locked bun` を実行して shell activation を設定する。次のサイト検証に Rust と wasm-pack は不要。
+Bun 1.5.0 を PATH に用意し、リポジトリルートから実行する。mise を使う場合は `mise trust` と `mise install --locked bun` を実行して shell activation を設定する。次のサイト検証に Rust と wasm-pack は不要。
 
 ```sh
-bun install --frozen-lockfile
+bun run install:deps
 bun run setup
 bun run format:check
 bun run lint
@@ -192,7 +202,7 @@ Rust コアの開発・公開用検証は別に実行する。Rust のネイテ�
 ```sh
 mise trust
 mise install --locked bun rust github:wasm-bindgen/wasm-pack
-mise exec -- bun install --frozen-lockfile
+mise exec -- bun run install:deps
 mise exec -- cargo fmt --all -- --check
 mise exec -- cargo clippy --workspace --all-targets --locked -- -D warnings
 mise exec -- cargo test --workspace --all-targets --locked

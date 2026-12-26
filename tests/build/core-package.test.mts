@@ -32,7 +32,11 @@ test("the application resolves the locked latest npm core instead of the Rust wo
   assert.equal(typeof siteRequire("fleethub-core").FhCore, "function");
 });
 
-test("the npm core and application share locked equipment bonuses satisfying the core peer range", () => {
+test("the workspace, application and npm core share the same equipment bonuses", () => {
+  const rootRequire = createRequire(join(root, "package.json"));
+  const workspace = rootRequire("./package.json") as {
+    devDependencies: { "equipment-bonus": string };
+  };
   const site = JSON.parse(readFileSync(siteManifest, "utf8")) as {
     dependencies: { "equipment-bonus": string };
   };
@@ -43,24 +47,19 @@ test("the npm core and application share locked equipment bonuses satisfying the
   const peerRange = core.peerDependencies?.["equipment-bonus"];
   assert(peerRange, "The npm core must declare equipment-bonus as a peer dependency");
   assert.equal(core.dependencies?.["equipment-bonus"], undefined);
+  assert.equal(workspace.devDependencies["equipment-bonus"], "latest");
   assert.equal(site.dependencies["equipment-bonus"], "latest");
 
   const coreRequire = createRequire(coreEntry);
-  assert.equal(
-    realpathSync(coreRequire.resolve("equipment-bonus")),
-    realpathSync(siteRequire.resolve("equipment-bonus")),
-    "The core and application must resolve the same equipment-bonus instance",
+  const entry = realpathSync(rootRequire.resolve("equipment-bonus"));
+  assert.equal(realpathSync(siteRequire.resolve("equipment-bonus")), entry);
+  assert.equal(realpathSync(coreRequire.resolve("equipment-bonus")), entry);
+  const bonus = rootRequire("equipment-bonus/package.json") as { version: string };
+  assert.equal(lock.packages["equipment-bonus"]?.[0], `equipment-bonus@${bonus.version}`);
+  assert(
+    Bun.semver.satisfies(bonus.version, peerRange),
+    `equipment-bonus@${bonus.version} does not satisfy the core peer range ${peerRange}`,
   );
-  for (const require of [siteRequire, coreRequire]) {
-    const bonus = JSON.parse(
-      readFileSync(require.resolve("equipment-bonus/package.json"), "utf8"),
-    ) as { version: string };
-    assert.equal(lock.packages["equipment-bonus"]?.[0], `equipment-bonus@${bonus.version}`);
-    assert(
-      Bun.semver.satisfies(bonus.version, peerRange),
-      `equipment-bonus@${bonus.version} does not satisfy the core peer range ${peerRange}`,
-    );
-  }
 });
 
 for (const target of ["node", "pkg"]) {

@@ -1,9 +1,6 @@
 [tools]
-bun = "1.4.2"
-rust = { version = "1.99.0", profile = "minimal", components = [
-  "rustfmt",
-  "clippy",
-], targets = [
+bun = "1.5.0"
+rust = { version = "1.101.0", profile = "minimal", components = ["rustfmt", "clippy"], targets = [
   "wasm32-unknown-unknown",
 ] }
-"github:wasm-bindgen/wasm-pack" = { version = "0.15.0", matching = "wasm-pack-v" }
+"github:wasm-bindgen/wasm-pack" = { version = "0.15.2", matching = "wasm-pack-v" }

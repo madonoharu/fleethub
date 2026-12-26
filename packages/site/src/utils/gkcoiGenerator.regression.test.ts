@@ -55,6 +55,7 @@ for (const target of ["esm", "dist"]) {
   await mock.module(`gkcoi/${target}/iutils`, () => ({ stick: () => canvas }));
 }
 await mock.module("ts-steganography", () => ({
+  __esModule: true,
   default: { encode: () => Promise.resolve("data:image/png;base64,test") },
 }));
 

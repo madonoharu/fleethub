@@ -1,0 +1,26 @@
+diff --git a/cjs/entity.d.ts b/cjs/entity.d.ts
+index d05cdcff1530fb62e92c72274aed729b37377ed3..d4e89ebba1922d317ef9a2672f83bc55e04d51c0 100644
+--- a/cjs/entity.d.ts
++++ b/cjs/entity.d.ts
+@@ -16,7 +16,7 @@ export declare class EntitySchema<Input extends object, Key extends string, Defi
+     definition: Definition;
+     idAttribute: IdAttribute;
+     idGenerator?: EntityOptions<Input, Key, Definition, IdAttribute, IdType>["idGenerator"];
+-    fallbackStrategy?: EntityOptions<Input, Key, Definition, IdAttribute, IdType>["fallbackStrategy"];
++    fallbackStrategy?(id: IdType, schema: EntitySchema<Input, Key, Definition, IdAttribute, IdType>): Input;
+     constructor(key: Key, definition: Definition, options?: EntityOptions<Input, Key, Definition, IdAttribute, IdType>);
+     define<D2 extends EntitySchemaDefinition<Input>>(definition: D2 & EntitySchemaDefinition<Input>): EntitySchema<Input, Key, Definition & D2, IdAttribute, IdType>;
+     define<D2 extends EntitySchemaDefinition<Input>>(definition: (self: this & CircularMark) => D2 & EntitySchemaDefinition<Input>): EntitySchema<Input, Key, Definition & D2, IdAttribute, IdType>;
+diff --git a/esm/entity.d.ts b/esm/entity.d.ts
+index d05cdcff1530fb62e92c72274aed729b37377ed3..d4e89ebba1922d317ef9a2672f83bc55e04d51c0 100644
+--- a/esm/entity.d.ts
++++ b/esm/entity.d.ts
+@@ -16,7 +16,7 @@ export declare class EntitySchema<Input extends object, Key extends string, Defi
+     definition: Definition;
+     idAttribute: IdAttribute;
+     idGenerator?: EntityOptions<Input, Key, Definition, IdAttribute, IdType>["idGenerator"];
+-    fallbackStrategy?: EntityOptions<Input, Key, Definition, IdAttribute, IdType>["fallbackStrategy"];
++    fallbackStrategy?(id: IdType, schema: EntitySchema<Input, Key, Definition, IdAttribute, IdType>): Input;
+     constructor(key: Key, definition: Definition, options?: EntityOptions<Input, Key, Definition, IdAttribute, IdType>);
+     define<D2 extends EntitySchemaDefinition<Input>>(definition: D2 & EntitySchemaDefinition<Input>): EntitySchema<Input, Key, Definition & D2, IdAttribute, IdType>;
+     define<D2 extends EntitySchemaDefinition<Input>>(definition: (self: this & CircularMark) => D2 & EntitySchemaDefinition<Input>): EntitySchema<Input, Key, Definition & D2, IdAttribute, IdType>;

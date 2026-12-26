@@ -76,7 +76,7 @@ class LocaleUpdater {
 
   constructor(
     private md: MasterData,
-    private language: Language,
+    language: Language,
   ) {
     this.code = language.code;
 

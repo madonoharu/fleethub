@@ -1,4 +1,4 @@
-import { EqualityFn, NoInfer, TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
+import { EqualityFn, TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
 import type { AppDispatch, RootState, RootStateWithHistory } from "../store";
 

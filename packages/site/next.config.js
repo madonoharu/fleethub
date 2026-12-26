@@ -25,6 +25,7 @@ const config = {
     turbopackChunking: {
       minChunkSize: 1000000,
       maxMergeChunkSize: 1000000,
+      maxChunkSize: 3000000,
     },
   },
   // Bundle MUI's document helpers with Next's page runtime so ISR does not

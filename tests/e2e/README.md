@@ -1,6 +1,6 @@
 # Browser migration regressions
 
-Use Bun 1.4.2 to run Playwright, its test workers and Next.js. The application
+Use Bun 1.5.0 to run Playwright, its test workers and Next.js. The application
 uses the published npm Wasm package, so browser tests do not require Rust or
 wasm-pack. If using mise, install Bun and activate it in your shell first:
 
@@ -12,7 +12,7 @@ mise install --locked bun
 With Bun on PATH, run:
 
 ```sh
-bun install --frozen-lockfile
+bun run install:deps
 bun run playwright install --with-deps chromium
 bun run build
 bun run test:e2e

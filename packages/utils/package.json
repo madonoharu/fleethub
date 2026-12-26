@@ -9,6 +9,6 @@
     "build": "bun --bun tsc -m esnext --outDir esm"
   },
   "dependencies": {
-    "es-toolkit": "1.52.0"
+    "es-toolkit": "1.54.0"
   }
 }

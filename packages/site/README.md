@@ -2,10 +2,10 @@
 
 艦隊編成・戦闘分析を行う Next.js アプリです。Pages Router、React、MUI と npm 配布済みの `fleethub-core` Wasm を使用します。
 
-開発はリポジトリルートから開始します。Bun 1.4.2 を PATH に用意してください。Rust と wasm-pack はサイトの開発・ビルドには不要です。mise を使う場合の Bun の準備については [ルートの README](../../README.md) を参照してください。
+開発はリポジトリルートから開始します。Bun 1.5.0 を PATH に用意してください。Rust と wasm-pack はサイトの開発・ビルドには不要です。mise を使う場合の Bun の準備については [ルートの README](../../README.md) を参照してください。
 
 ```sh
-bun install --frozen-lockfile
+bun run install:deps
 bun run setup
 bun run dev
 ```
@@ -43,6 +43,6 @@ Next.js は Bun のランタイムで実行し、本番ビルドには Turbopack
 
 `packages/site` 内で `bun run build` を実行した場合も、ルートの `setup` で必要な JavaScript ワークスペースをビルドします。Wasm は npm パッケージ内の生成済みファイルをバンドルします。
 
-バンドル解析には `packages/site` で `bun run analyze` を実行します。Next.js 内蔵の `experimental-analyze` を使い、`bun run analyze --output` なら `.next/diagnostics/analyze` に静的レポートを保存できます。
+バンドル解析には `packages/site` で `bun run analyze` を実行します。Next.js 内蔵の `next analyze` を使い、`bun run analyze --output` なら `.next/diagnostics/analyze` に静的レポートを保存できます。
 
 Vercel の Root Directory は `packages/site` に設定し、[vercel.json](vercel.json) の Bun 用インストール・ビルド設定を使用します。ホスティングで Rust と wasm-pack を用意する必要はありません。Rust コアの開発・公開手順は [コアの README](../../crates/fleethub-core/README.md) を参照してください。

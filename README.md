@@ -8,11 +8,11 @@
 
 ## Developing
 
-サイトと管理スクリプトの開発には Bun 1.4.2 を使用します。`fleethub-core` は npm に公開済みの Wasm パッケージを使用するため、サイトの開発・ビルドに Rust と wasm-pack は不要です。Next.js、Playwright、開発ツールも Bun で実行し、`packageManager` と `bun.lock` をコミットします。
+サイトと管理スクリプトの開発には Bun 1.5.0 を使用します。`fleethub-core` は npm に公開済みの Wasm パッケージを使用するため、サイトの開発・ビルドに Rust と wasm-pack は不要です。Next.js、Playwright、開発ツールも Bun で実行し、`packageManager` と `bun.lock` をコミットします。
 
-利用側の `fleethub-core` と `equipment-bonus` の依存指定は `latest` とします。`fleethub-core@1.12.21` から `equipment-bonus` を peer 依存として宣言し、利用側と共有するため、ルートの `overrides` は不要です。実際に使うバージョンは `bun.lock` に記録し、開発・CI・ホスティングでは `bun install --frozen-lockfile` で再現します。
+`bun run install:deps` は `bun install --frozen-lockfile` で依存を復元した後、`bun update --recursive --no-cache equipment-bonus` で装備ボーナスだけを npm の `latest` に更新します。ルートとサイトは同じ版を使います。開発・CI・Vercel でインストールするたびに npm に接続し、新版があれば `bun.lock` が変わります。コミット時の版をそのまま再現する場合は `bun install --frozen-lockfile` だけを実行してください。
 
-最新の公開版を採用する際は、ルートで `bun update equipment-bonus fleethub-core` を実行し、計算・ビルドの検証後に `bun.lock` をコミットしてください。このコマンドは `latest` の宣言を維持して解決結果を更新します。[Bun の更新コマンド](https://bun.sh/docs/pm/cli/update)
+`fleethub-core` の公開版を更新する場合はルートで `bun update --recursive fleethub-core` を実行し、計算と配布物を検証して `bun.lock` をコミットしてください。`fleethub-core@1.12.22` の peer 依存は 7 系に限定されるため、[Bun パッチ](patches/fleethub-core@1.12.22.patch)で `equipment-bonus` 8 以降も共有できるようにしています。新しい公開版で対応したらこのパッチを外してください。[Bun の更新コマンド](https://bun.com/docs/pm/cli/update)
 
 [mise](https://mise.jdx.dev/installing-mise.html) で Bun を管理する場合は、リポジトリルートで Bun だけをインストールします。`mise.toml` と `mise.lock` にバージョン、取得先、checksum を記録しています。
 
@@ -21,10 +21,10 @@ mise trust
 mise install --locked bun
 ```
 
-mise の shell activation などで Bun 1.4.2 を PATH に用意してから、次を実行します。Bun を直接インストールした環境でも同じコマンドを使えます。
+mise の shell activation などで Bun 1.5.0 を PATH に用意してから、次を実行します。Bun を直接インストールした環境でも同じコマンドを使えます。
 
 ```sh
-bun install --frozen-lockfile
+bun run install:deps
 bun run setup
 bun run dev
 ```
@@ -50,7 +50,7 @@ bun run dev
 
 型チェックやアプリのテストの前には `bun run setup` を実行してください。Rust のコマンドと `build:core`、`test:core` は、下記のコア開発用ツールを準備した環境で実行します。
 
-整形には Oxfmt 0.71.0 を使用します。`bun run format` で整形し、`bun run format:check` で変更なしに確認できます。行幅と `package.json` のキー順は Oxfmt のデフォルト設定を使用します。除外パターンは `.oxfmtrc.json` の `ignorePatterns` で管理します。整形は手動で実行し、CI でも確認します。[Oxfmt の移行ガイド](https://oxc.rs/docs/guide/usage/formatter/migrate-from-prettier.html)
+整形には Oxfmt 0.84.0 を使用します。`bun run format` で整形し、`bun run format:check` で変更なしに確認できます。行幅と `package.json` のキー順は Oxfmt のデフォルト設定を使用します。除外パターンは `.oxfmtrc.json` の `ignorePatterns` で管理します。整形は手動で実行し、CI でも確認します。[Oxfmt の移行ガイド](https://oxc.rs/docs/guide/usage/formatter/migrate-from-prettier.html)
 
 Next.js は既存の Pages Router を使用し、本番ビルドは Turbopack で npm パッケージの Wasm をバンドルします。Bun の dev では Turbopack が起動後に作る外部依存のリンクを解決できない問題が再現するため、開発時のみ Webpack を使用します。
 
@@ -62,13 +62,13 @@ Next.js は既存の Pages Router を使用し、本番ビルドは Turbopack �
 
 ## CI とホスティング
 
-CI のアプリ検証 job とデータ更新用 API workflow は Bun のみをインストールします。`bun install --frozen-lockfile` と `bun run setup` を分けて実行し、アプリ検証では Oxfmt の `format:check`、Oxlint、型チェック、Bun test、本番ビルド、配布成果物テスト、Chromium の E2E を確認します。Rust の検証は別 job に分け、Bun、Rust、wasm-pack を準備して `cargo test`、`bun run build:core`、`bun run test:core` を実行します。共通 action は `jdx/mise-action@v5` の `install_args` で必要なツールだけを `--locked` でインストールします。
+CI のアプリ検証 job とデータ更新用 API workflow は Bun のみをインストールします。`bun run install:deps` と `bun run setup` を分けて実行し、アプリ検証では Oxfmt の `format:check`、Oxlint、型チェック、Bun test、本番ビルド、配布成果物テスト、Chromium の E2E を確認します。Rust の検証は別 job に分け、Bun、Rust、wasm-pack を準備して `cargo test`、`bun run build:core`、`bun run test:core` を実行します。共通 action は `jdx/mise-action@v5` の `install_args` で必要なツールだけを `--locked` でインストールします。
 
-ホスティングも npm 配布済み Wasm を利用します。Bun を用意して `bun install --frozen-lockfile`、`bun run build` を実行すれば、Rust と wasm-pack のインストールやコンパイルは不要です。Vercel は `packages/site` を Root Directory とし、[packages/site/vercel.json](packages/site/vercel.json) のインストール・ビルド設定を使用します。依存関係を変更した場合は `bun install` で `bun.lock` を更新し、変更した `package.json` と一緒にコミットします。
+Vercel の Root Directory は `packages/site` です。[Vercel が対応するランタイム](https://vercel.com/docs/functions/runtimes/bun)に合わせて [vercel.json](packages/site/vercel.json) は `1.4.x`、`engines.bun` は `>=1.4.5` とし、開発・CI の `packageManager` と mise は 1.5.0 に固定しています。Vercel ではルートの `install:deps` を実行し、npm 配布済み Wasm を使ってサイトをビルドします。
 
 ## Rust コアの開発・公開
 
-コアを変更する場合は、mise で Rust 1.99.0 と wasm-pack 0.15.0 も準備します。
+コアを変更する場合は、mise で Rust 1.101.0 と wasm-pack 0.15.2 も準備します。
 
 ```sh
 mise install --locked bun rust github:wasm-bindgen/wasm-pack

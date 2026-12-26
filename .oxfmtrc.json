@@ -1,4 +1,11 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["esm/", "cjs/", ".tmp/", ".private/", ".vscode/"]
+  "ignorePatterns": [
+    "esm/",
+    "cjs/",
+    ".tmp/",
+    ".private/",
+    ".vscode/",
+    "crates/fleethub-core/tests/analyzer/attack_tests/**/*.toml"
+  ]
 }

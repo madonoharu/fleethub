@@ -13,7 +13,7 @@ runs:
     - name: Set up tools from mise.toml
       uses: jdx/mise-action@v5
       with:
-        version: "2026.10.0"
+        version: "2026.12.18"
         install_args: --locked ${{ inputs.tools }}
         cache: ${{ !env.ACT }}
 
@@ -28,4 +28,4 @@ runs:
 
     - name: Install dependencies
       shell: bash
-      run: bun install --frozen-lockfile
+      run: bun run install:deps

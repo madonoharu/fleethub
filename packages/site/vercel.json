@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "bunVersion": "1.4.x",
-  "installCommand": "bun install --frozen-lockfile",
+  "installCommand": "bun run --cwd ../.. install:deps",
   "buildCommand": "bun run build"
 }
