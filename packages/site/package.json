@@ -70,7 +70,7 @@
     "simple-evaluate": "1.4.6",
     "swr": "2.5.1",
     "tailwind-merge": "3.7.3",
-    "ts-norm": "0.4.0",
+    "ts-norm": "0.4.1",
     "use-debounce": "10.1.3",
     "use-immer": "0.11.0",
     "xxhashjs": "0.2.2"

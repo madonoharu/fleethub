@@ -64,9 +64,7 @@
   },
   "packageManager": "bun@1.5.0",
   "patchedDependencies": {
-    "fleethub-core@1.12.22": "patches/fleethub-core@1.12.22.patch",
-    "gkcoi@1.7.2": "patches/gkcoi@1.7.2.patch",
-    "ts-norm@0.4.0": "patches/ts-norm@0.4.0.patch"
+    "gkcoi@1.7.2": "patches/gkcoi@1.7.2.patch"
   },
   "trustedDependencies": [
     "sharp"

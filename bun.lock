@@ -115,7 +115,7 @@
         "simple-evaluate": "1.4.6",
         "swr": "2.5.1",
         "tailwind-merge": "3.7.3",
-        "ts-norm": "0.4.0",
+        "ts-norm": "0.4.1",
         "use-debounce": "10.1.3",
         "use-immer": "0.11.0",
         "xxhashjs": "0.2.2",
@@ -141,9 +141,7 @@
     "sharp",
   ],
   "patchedDependencies": {
-    "ts-norm@0.4.0": "patches/ts-norm@0.4.0.patch",
     "gkcoi@1.7.2": "patches/gkcoi@1.7.2.patch",
-    "fleethub-core@1.12.22": "patches/fleethub-core@1.12.22.patch",
   },
   "packages": {
     "@adobe/css-tools": ["@adobe/css-tools@4.5.0", "", {}, "sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q=="],
@@ -884,7 +882,7 @@
 
     "firebase-admin": ["firebase-admin@14.7.0", "", { "dependencies": { "@fastify/busboy": "^3.0.0", "@firebase/database-compat": "^2.1.4", "@firebase/database-types": "^1.0.20", "fast-deep-equal": "^3.1.1", "google-auth-library": "^11.1.0", "jsonwebtoken": "^9.0.0", "jwks-rsa": "^4.0.1" }, "optionalDependencies": { "@google-cloud/firestore": "^9.1.0", "@google-cloud/storage": "^8.4.0" } }, "sha512-DRBwkLPCNl+mTzRH+GDnifFbFCC55qK/zI3du+ysjRjxahGPFTokHUcsCk47yxwBct4H85WdF9DaNQMqYn75LQ=="],
 
-    "fleethub-core": ["fleethub-core@1.12.22", "", { "peerDependencies": { "equipment-bonus": "^7.13.26" } }, "sha512-Ge0pLA5kPNQ0X7enMqFDqF/l49QlB70cXLUq9QgVK3TDdO+QQVS18s8dCyO96S2Fr3MhfHrLznvdoYZu8BCeyw=="],
+    "fleethub-core": ["fleethub-core@1.12.23", "", { "peerDependencies": { "equipment-bonus": ">=7.13.26" } }, "sha512-lUoIbJ+utEG1imH87rPzo1xRgPu50t3nJvfBBzqqh1z/r9pS2txLcUZ2u+idYmReSpXX0V3JqvCZVi8a8QkUIw=="],
 
     "formdata-polyfill": ["formdata-polyfill@4.0.10", "", { "dependencies": { "fetch-blob": "^3.1.2" } }, "sha512-buewHzMvYL29jdeQTVILecSaZKnt/RJWjoZCF5OW60Z67/GmSLBkOFM7qh1PI3zFNtJbaZL5eQu1vLfazOwj4g=="],
 
@@ -1296,7 +1294,7 @@
 
     "tinypool": ["tinypool@2.2.0", "", {}, "sha512-jBrmx4lYmaC9k/mgPbylxs7kBUxHtD8256up+HjLaDFfXScKJQyil+SWXSvhAtT7XHo+yTVlpB81PGmHP8oLSQ=="],
 
-    "ts-norm": ["ts-norm@0.4.0", "", {}, "sha512-Y66JU+CYNrRgVjkoAHO8iycma4z9rkCte93dz98dUSlcU/OxWf4uEhysGVum4STVbAeput5V76icctWFoX+QFg=="],
+    "ts-norm": ["ts-norm@0.4.1", "", {}, "sha512-7aBKkemUAoGlMkP/LE69mPIQ1mBOrGSUAMGM1VMTd5M/aIYqpO1h5MHnyN6iB2Q1Xpag5IinUzbDQCFIjyQmlA=="],
 
     "ts-steganography": ["ts-steganography@3.0.2", "", {}, "sha512-MPBweWEZdY/DriELfQG8DPfMqjM8ETKfRc/LlDGMlAbvq3nCQ73EA4EqFCvGdS7Re/Et4VrFYQde4nY4cJb5aw=="],
 

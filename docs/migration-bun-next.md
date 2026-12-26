@@ -49,15 +49,9 @@ Next.js は Bun で実行し、本番は `bun --bun next build --turbopack`、�
 
 サイト・管理スクリプトの開発には Bun 1.5.0 を用意する。`setup` は utils・kcs・admin を依存順にビルドし、Wasm は npm 公開版を使う。`bun run install:deps` は `bun.lock` を復元し、`bun update --recursive --no-cache equipment-bonus` で全ワークスペースの装備ボーナスを最新にする。CI と Vercel も同じ手順を使う。`fleethub-core` の更新時は `bun update --recursive fleethub-core` を実行し、計算と配布を検証する。
 
-`patchedDependencies` は次の差分をインストール時に適用する。更新先で修正済みなら、該当の登録とパッチを削除して検証する。
+`fleethub-core@1.12.23` は `equipment-bonus` の peer 依存を `>=7.13.26` に変更した。`ts-norm@0.4.1` は TypeScript 7.1 で再帰スキーマが `never` になる問題を修正した。いずれも配布元で修正したため、公開版をそのまま利用する。
 
-| パッケージ              | 補う点                                                                                                                     | パッチを外すときの確認                                                                                               |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `fleethub-core@1.12.22` | 公開版の peer 宣言 `^7.13.26` をローカルコアと同じ `>=7.13.26` に変更する。計算処理は変えない。                            | 新しい公開版が採用中の `equipment-bonus` を許容し、`bun run test:build` でルート・サイト・コアが同じ実体を参照する。 |
-| `ts-norm@0.4.0`         | TypeScript 7.1 で再帰スキーマの型が `never` になるため、型定義の `fallbackStrategy` をオプショナルメソッドとして宣言する。 | `bun run typecheck` で編成・ファイルの型が正しく推論される。                                                         |
-| `gkcoi@1.7.2`           | 先頭艦隊の索敵値・速力が他の艦隊に流用される問題を ESM と CommonJS の両方で修正する。                                      | `gkcoiGenerator.regression.test.ts` で各艦隊の値と明示指定した速力 0 が維持される。                                  |
-
-`bun.lock` には npm 公開時の peer 宣言が残る。`equipment-bonus` の取得バージョンを決めるのは `install:deps` で、パッチはインストール先の `package.json` に適用される。
+`patchedDependencies` は `gkcoi@1.7.2` にのみ使用する。先頭艦隊の索敵値・速力が他の艦隊に流用される問題を ESM と CommonJS の両方で修正している。更新先で修正済みなら登録とパッチを削除し、`gkcoiGenerator.regression.test.ts` で艦隊ごとの値と明示指定した速力 0 が維持されることを確認する。
 
 `bun run` が呼ぶ CLI は `[run] bun = true` により Bun で起動する。CI でも `bun run` を使用する。直接 `bunx` を使う場合は `--bun` を指定する。GitHub Actions 自体の JavaScript 実行環境はホスト runner が用意する。
 

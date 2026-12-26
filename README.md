@@ -12,7 +12,7 @@
 
 `bun run install:deps` は `bun install --frozen-lockfile` で依存を復元した後、`bun update --recursive --no-cache equipment-bonus` で装備ボーナスだけを npm の `latest` に更新します。ルートとサイトは同じ版を使います。開発・CI・Vercel でインストールするたびに npm に接続し、新版があれば `bun.lock` が変わります。コミット時の版をそのまま再現する場合は `bun install --frozen-lockfile` だけを実行してください。
 
-`fleethub-core` の公開版を更新する場合はルートで `bun update --recursive fleethub-core` を実行し、計算と配布物を検証して `bun.lock` をコミットしてください。`fleethub-core@1.12.22` の peer 依存は 7 系に限定されるため、[Bun パッチ](patches/fleethub-core@1.12.22.patch)で `equipment-bonus` 8 以降も共有できるようにしています。新しい公開版で対応したらこのパッチを外してください。[Bun の更新コマンド](https://bun.com/docs/pm/cli/update)
+`fleethub-core` の公開版を更新する場合はルートで `bun update --recursive fleethub-core` を実行し、計算と配布物を検証して `bun.lock` をコミットしてください。`fleethub-core@1.12.23` から `equipment-bonus` の peer 依存に上限がなくなり、アプリとコアで同じ最新版を使えます。[Bun の更新コマンド](https://bun.com/docs/pm/cli/update)
 
 [mise](https://mise.jdx.dev/installing-mise.html) で Bun を管理する場合は、リポジトリルートで Bun だけをインストールします。`mise.toml` と `mise.lock` にバージョン、取得先、checksum を記録しています。
 
