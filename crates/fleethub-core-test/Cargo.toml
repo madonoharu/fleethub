@@ -5,4 +5,4 @@ edition.workspace = true
 rust-version.workspace = true
 
 [build-dependencies]
-ureq = { version = "3.4.2", features = ["brotli"] }
+ureq = { version = "3.6.0", features = ["brotli"] }

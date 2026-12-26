@@ -1,6 +1,6 @@
 {
   "name": "fleethub-core",
-  "version": "1.12.22",
+  "version": "1.12.23",
   "license": "UNLICENSED",
   "files": [
     "pkg",
@@ -13,7 +13,7 @@
     "import": "./pkg/fleethub_core.js"
   },
   "peerDependencies": {
-    "equipment-bonus": "^7.13.26"
+    "equipment-bonus": ">=7.13.26"
   },
   "engines": {
     "node": ">=19"
